@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Henderson Case — Detective File</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #e8dfc8;
+        --paper-dark: #d4c9a8;
+        --ink: #1a1209;
+        --ink-faded: #4a3f2f;
+        --red: #8b1a1a;
+        --stamp-red: #c0392b;
+        --aged: #b8a882;
+        --shadow: rgba(0, 0, 0, 0.5);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #0d0d0d;
+        background-image:
+          radial-gradient(ellipse at 20% 50%, #1a1000 0%, transparent 60%),
+          radial-gradient(ellipse at 80% 20%, #0a0a00 0%, transparent 50%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        font-family: "Courier Prime", monospace;
+      }
+
+      .desk {
+        width: 100%;
+        max-width: 740px;
+        position: relative;
+      }
+
+      .paper-stack::before,
+      .paper-stack::after {
+        content: "";
+        position: absolute;
+        border-radius: 2px;
+      }
+      .paper-stack::before {
+        top: 6px;
+        left: 8px;
+        right: -6px;
+        bottom: -6px;
+        background: #c8bb98;
+        transform: rotate(1.2deg);
+        z-index: 0;
+      }
+      .paper-stack::after {
+        top: 3px;
+        left: 4px;
+        right: -3px;
+        bottom: -3px;
+        background: #d0c4a2;
+        transform: rotate(-0.6deg);
+        z-index: 0;
+      }
+
+      .case-file {
+        position: relative;
+        z-index: 1;
+        background: var(--paper);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+        border-radius: 2px;
+        padding: 48px 52px 40px;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.15),
+          4px 4px 20px rgba(0, 0, 0, 0.6),
+          0 20px 60px rgba(0, 0, 0, 0.8);
+        animation: pageLoad 0.8s ease-out;
+      }
+
+      @keyframes pageLoad {
+        from {
+          opacity: 0;
+          transform: translateY(20px) rotate(0.5deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) rotate(0deg);
+        }
+      }
+
+      .case-file::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+          transparent,
+          transparent 27px,
+          rgba(180, 160, 120, 0.25) 27px,
+          rgba(180, 160, 120, 0.25) 28px
+        );
+        background-position: 0 68px;
+        border-radius: 2px;
+        pointer-events: none;
+      }
+
+      .case-file::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 68px;
+        width: 1px;
+        background: rgba(180, 60, 60, 0.3);
+        pointer-events: none;
+      }
+
+      /* Stamps */
+      .stamp-classified {
+        position: absolute;
+        top: 28px;
+        right: 40px;
+        border: 3px solid var(--stamp-red);
+        color: var(--stamp-red);
+        font-family: "Special Elite", cursive;
+        font-size: 12px;
+        letter-spacing: 4px;
+        padding: 5px 10px;
+        transform: rotate(-8deg);
+        opacity: 0.72;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+
+      .stamp-homicide {
+        position: absolute;
+        top: 62px;
+        right: 34px;
+        border: 2.5px solid var(--stamp-red);
+        color: var(--stamp-red);
+        font-family: "Special Elite", cursive;
+        font-size: 10px;
+        letter-spacing: 3px;
+        padding: 3px 8px;
+        transform: rotate(-5deg);
+        opacity: 0.55;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+
+      /* Header */
+      .header {
+        margin-bottom: 28px;
+        border-bottom: 2px solid var(--aged);
+        padding-bottom: 20px;
+      }
+
+      .dept-label {
+        font-size: 9px;
+        letter-spacing: 5px;
+        color: var(--aged);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .case-label {
+        font-size: 11px;
+        letter-spacing: 4px;
+        color: var(--ink-faded);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      h1 {
+        font-family: "Special Elite", cursive;
+        font-size: 36px;
+        color: var(--ink);
+        line-height: 1.1;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: 12px;
+        color: var(--ink-faded);
+        font-style: italic;
+        margin-bottom: 12px;
+      }
+
+      .case-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: 10.5px;
+        color: var(--ink-faded);
+        letter-spacing: 0.5px;
+        margin-top: 10px;
+      }
+
+      .meta-item {
+        display: flex;
+        gap: 6px;
+      }
+      .meta-key {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 9px;
+        letter-spacing: 2px;
+        color: var(--aged);
+        padding-top: 1px;
+      }
+
+      /* Synopsis */
+      .synopsis {
+        font-size: 13.5px;
+        line-height: 1.95;
+        color: var(--ink-faded);
+        margin-bottom: 28px;
+        font-style: italic;
+        border-left: 2px solid var(--aged);
+        padding-left: 16px;
+      }
+
+      /* Suspects strip */
+      .suspects-label {
+        font-size: 9px;
+        letter-spacing: 4px;
+        color: var(--aged);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .suspects-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .suspect-card {
+        border: 1px solid var(--aged);
+        padding: 10px 10px 8px;
+        background: rgba(0, 0, 0, 0.03);
+        position: relative;
+      }
+
+      .suspect-name {
+        font-family: "Special Elite", cursive;
+        font-size: 11.5px;
+        color: var(--ink);
+        margin-bottom: 3px;
+      }
+
+      .suspect-role {
+        font-size: 9px;
+        color: var(--ink-faded);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+
+      .suspect-motive {
+        font-size: 9.5px;
+        color: var(--ink-faded);
+        font-style: italic;
+        line-height: 1.5;
+      }
+
+      .suspect-card .corner-mark {
+        position: absolute;
+        top: 5px;
+        right: 6px;
+        font-size: 8px;
+        color: var(--aged);
+        letter-spacing: 1px;
+      }
+
+      hr.divider {
+        border: none;
+        border-top: 1px dashed var(--aged);
+        margin: 24px 0;
+      }
+
+      /* Hint system */
+      .hint-counter {
+        font-size: 10px;
+        color: var(--aged);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        font-family: "Special Elite", cursive;
+        font-size: 12px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 10px 20px;
+        border-radius: 1px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+      }
+
+      .btn-hint {
+        background: transparent;
+        border: 2px solid var(--ink-faded);
+        color: var(--ink-faded);
+      }
+      .btn-hint:not(:disabled):hover {
+        background: var(--ink-faded);
+        color: var(--paper);
+        transform: translateY(-1px);
+        box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3);
+      }
+      .btn-hint.used {
+        opacity: 0.45;
+        border-style: dashed;
+      }
+
+      .btn-solution {
+        background: var(--red);
+        border: 2px solid var(--red);
+        color: #f5e8d0;
+      }
+      .btn-solution:not(:disabled):hover {
+        background: #6e1414;
+        border-color: #6e1414;
+        transform: translateY(-1px);
+        box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.4);
+      }
+      .btn-solution.unlocked {
+        background: #1a3a1a;
+        border-color: #1a3a1a;
+        opacity: 0.7;
+      }
+
+      /* Reveal cards */
+      .reveal-card {
+        display: none;
+        border-left: 3px solid var(--aged);
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        animation: slideIn 0.4s ease-out;
+        background: rgba(0, 0, 0, 0.035);
+      }
+
+      .reveal-card.visible {
+        display: block;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .reveal-card.hint {
+        border-color: var(--ink-faded);
+      }
+      .reveal-card.solution {
+        border-color: var(--red);
+        border-left-width: 4px;
+      }
+
+      .reveal-label {
+        font-family: "Special Elite", cursive;
+        font-size: 9.5px;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--aged);
+        margin-bottom: 8px;
+      }
+      .reveal-card.solution .reveal-label {
+        color: var(--red);
+      }
+
+      .reveal-card p {
+        font-size: 13.5px;
+        line-height: 1.9;
+        color: var(--ink);
+      }
+
+      .reveal-card ul {
+        margin-top: 10px;
+        padding-left: 18px;
+      }
+      .reveal-card ul li {
+        font-size: 13px;
+        line-height: 1.85;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+
+      .solution-section {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--aged);
+      }
+
+      .solution-section-title {
+        font-family: "Special Elite", cursive;
+        font-size: 10px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--red);
+        margin-bottom: 6px;
+      }
+
+      /* Redacted text */
+      .redacted {
+        background: var(--ink);
+        color: var(--ink);
+        border-radius: 1px;
+        cursor: pointer;
+        transition: all 0.5s;
+        display: inline;
+        padding: 1px 4px;
+        user-select: none;
+      }
+      .redacted::after {
+        content: " [click to reveal]";
+        font-size: 8px;
+        letter-spacing: 1px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .redacted:hover::after {
+        opacity: 0.6;
+        color: var(--ink);
+      }
+      .redacted.revealed {
+        background: transparent;
+        color: var(--ink);
+        cursor: default;
+        font-style: italic;
+      }
+      .redacted.revealed::after {
+        display: none;
+      }
+
+      /* Footer */
+      .footer-note {
+        margin-top: 32px;
+        font-size: 9px;
+        letter-spacing: 3px;
+        color: var(--aged);
+        text-transform: uppercase;
+        text-align: center;
+        border-top: 1px solid var(--paper-dark);
+        padding-top: 14px;
+      }
+
+      @media (max-width: 600px) {
+        .case-file {
+          padding: 32px 28px 28px;
+        }
+        .suspects-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        h1 {
+          font-size: 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="desk paper-stack">
+      <div class="case-file">
+        <div class="stamp-classified">Classified</div>
+        <div class="stamp-homicide">Homicide</div>
+
+        <div class="header">
+          <p class="dept-label">
+            Maplewood County Police Department — Criminal Investigation Division
+          </p>
+          <p class="case-label">Case File No. MWC-2024-0847</p>
+          <h1>The Henderson Case</h1>
+          <p class="subtitle">
+            Death of Karen Margaret Henderson — Henderson Family Estate, 14
+            Ashford Lane
+          </p>
+          <div class="case-meta">
+            <div class="meta-item">
+              <span class="meta-key">Status</span><span>Open</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key">Lead</span><span>Det. R. Caldwell</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key">Date of Death</span
+              ><span>Oct 14, 2024</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key">Cause</span><span>Thallium Poisoning</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="synopsis">
+          Karen Henderson, 58, founder of Henderson Pharma Co., was found dead
+          in her bedroom at 11:47 PM on the night of her own birthday party. A
+          broken wine glass. An open window. An unidentified bloodstain. And a
+          911 call — made by the victim herself — naming two of her own children
+          as suspects. Twenty-two guests were in the house. The truth is buried
+          in 22 documents. Find it.
+        </p>
+
+        <p class="suspects-label">// Primary Suspects</p>
+        <div class="suspects-grid">
+          <div class="suspect-card">
+            <span class="corner-mark">01</span>
+            <p class="suspect-name">Shawn Henderson</p>
+            <p class="suspect-role">Eldest Son · Politician</p>
+            <p class="suspect-motive">
+              Lost custody of daughter after Karen testified against him in
+              court
+            </p>
+          </div>
+          <div class="suspect-card">
+            <span class="corner-mark">02</span>
+            <p class="suspect-name">Jason Henderson</p>
+            <p class="suspect-role">Middle Son · Chemical Engineer</p>
+            <p class="suspect-motive">
+              Exiled from home at 19. Works with thallium compounds daily
+            </p>
+          </div>
+          <div class="suspect-card">
+            <span class="corner-mark">03</span>
+            <p class="suspect-name">Betty Henderson</p>
+            <p class="suspect-role">Youngest Daughter · Estate Manager</p>
+            <p class="suspect-motive">
+              Expected to inherit majority of the company. Something changed.
+            </p>
+          </div>
+          <div class="suspect-card">
+            <span class="corner-mark">04</span>
+            <p class="suspect-name">Nurse Linda Marsh</p>
+            <p class="suspect-role">Live-in Nurse · Estate Staff</p>
+            <p class="suspect-motive">
+              Live-in nurse with full access. Her blood found at the scene.
+            </p>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <p class="hint-counter" id="hintCounter">Hints used: 0 / 3</p>
+
+        <div class="actions">
+          <button class="btn btn-hint" id="hint1Btn" onclick="revealHint(1)">
+            Hint 1
+          </button>
+          <button
+            class="btn btn-hint"
+            id="hint2Btn"
+            onclick="revealHint(2)"
+            disabled
+            style="opacity: 0.4; cursor: not-allowed"
+          >
+            Hint 2
+          </button>
+          <button
+            class="btn btn-hint"
+            id="hint3Btn"
+            onclick="revealHint(3)"
+            disabled
+            style="opacity: 0.4; cursor: not-allowed"
+          >
+            Hint 3
+          </button>
+          <button
+            class="btn btn-solution"
+            id="solutionBtn"
+            onclick="revealSolution()"
+          >
+            Reveal Solution
+          </button>
+        </div>
+
+        <!-- Hint 1 -->
+        <div class="reveal-card hint" id="hint1">
+          <p class="reveal-label">// Hint 01 — The Poisoning</p>
+          <p>
+            The toxicology report states poisoning began 72 hours before death —
+            not on the night of the party. This means the killer had access to
+            something Karen consumed <em>before</em> the party even started.
+            Think about what she was given as a gift three days earlier. Who
+            gave it to her, and when did they have access to it alone?
+          </p>
+        </div>
+
+        <!-- Hint 2 -->
+        <div class="reveal-card hint" id="hint2">
+          <p class="reveal-label">// Hint 02 — The Camera Gap</p>
+          <p>
+            The internal home camera covering the upstairs hallway went offline
+            for 34 minutes — conveniently the exact window Karen went upstairs
+            and died. The system log blames a power fluctuation. But the router
+            that controls the home network is in a hallway closet. Ask yourself:
+            who in that house knew where the router was, knew which camera it
+            controlled, and had every reason to want those 34 minutes invisible?
+          </p>
+        </div>
+
+        <!-- Hint 3 -->
+        <div class="reveal-card hint" id="hint3">
+          <p class="reveal-label">// Hint 03 — The Chemistry</p>
+          <p>
+            Thallium doesn't come from nowhere. Jason Henderson works with it at
+            his lab — but the keycard log shows no missing inventory. Someone
+            else synthesised the compound. Check Document 20 carefully. One
+            suspect spent two years studying chemistry at university and never
+            once mentioned it. Strong grades. Analytical chemistry. Laboratory
+            techniques. And six weeks of private online research that forensics
+            partially recovered.
+          </p>
+        </div>
+
+        <!-- Solution -->
+        <div class="reveal-card solution" id="solutionCard">
+          <p class="reveal-label">⚠ Final Solution — Case MWC-2024-0847</p>
+
+          <p>
+            The killer was
+            <span class="redacted" onclick="unredact(this)"
+              >Betty Henderson</span
+            >
+            — Karen's youngest daughter, the one who stayed, the one who
+            organised the party, the one her dying mother never once suspected.
+          </p>
+
+          <div class="solution-section">
+            <p class="solution-section-title">The Motive</p>
+            <p>
+              Betty overheard Karen's phone call with lawyer Gerald Fitch two
+              weeks before the party. The will had been revised — Jason was
+              receiving 40% of Henderson Pharma Co. Betty, after a decade of
+              loyalty managing the estate, was receiving only
+              <span class="redacted" onclick="unredact(this)">15%</span>. She
+              decided to act before it could be executed.
+            </p>
+          </div>
+
+          <div class="solution-section">
+            <p class="solution-section-title">The Method</p>
+            <p>
+              Betty spent six weeks researching thallium poisoning online using
+              private browsing — searches forensics partially recovered from
+              cache files. She used her two years of university chemistry (never
+              disclosed to investigators) to synthesise a crude thallium
+              solution. She dissolved it into a bottle of Chateau Margaux 2018 —
+              Karen's favourite wine — and
+              <span class="redacted" onclick="unredact(this)"
+                >presented it as a birthday gift three days before the
+                party</span
+              >. Karen opened it that same evening and drank from it over three
+              days. By the time the party started, the poison was already
+              working.
+            </p>
+          </div>
+
+          <div class="solution-section">
+            <p class="solution-section-title">The Cover</p>
+            <p>
+              Betty rebooted the home network router at 9:06 PM — a 60-second
+              manual unplug she had timed during a previous power outage, noted
+              in her personal diary — killing the upstairs hallway camera for 34
+              minutes. During that blackout she went upstairs, staged the broken
+              glass and open window to suggest an intruder, and was back
+              downstairs in eleven minutes.
+            </p>
+          </div>
+
+          <div class="solution-section">
+            <p class="solution-section-title">The Red Herrings</p>
+            <ul>
+              <li>
+                <strong>Shawn</strong> — had motive and no alibi, but was in his
+                room with Nurse Linda Marsh. Confirmed by the external front
+                door camera (Document 14) which the internal system blackout
+                could not affect.
+              </li>
+              <li>
+                <strong>Jason</strong> — had thallium access, but inventory
+                showed no missing compounds. He unknowingly gave Betty all the
+                technical knowledge she needed across six phone calls he thought
+                were about reconciliation.
+              </li>
+              <li>
+                <strong>Linda</strong> — her blood on the glass and her lie
+                about her whereabouts looked damning. In reality she cut herself
+                on the broken glass rushing to help, and lied only to hide the
+                affair with Shawn.
+              </li>
+              <li>
+                <strong>Karen's 911 call</strong> — the most powerful
+                misdirection of all. Karen named Shawn and Jason herself. She
+                never once suspected Betty. Her blind trust in her youngest
+                daughter was the last weapon Betty used against her.
+              </li>
+            </ul>
+          </div>
+
+          <div class="solution-section">
+            <p class="solution-section-title">Key Evidence</p>
+            <ul>
+              <li>
+                Wine bottle analysis (Doc 19) — thallium in sediment, poisoning
+                started before the party
+              </li>
+              <li>
+                Router reboot log + Betty's diary (Doc 24) — she knew exactly
+                which camera would drop
+              </li>
+              <li>
+                Betty's college transcript (Doc 20) — two years of chemistry,
+                never disclosed
+              </li>
+              <li>
+                Phone records (Doc 21) — six calls to Jason, mining him for
+                technical knowledge
+              </li>
+              <li>
+                Laptop forensics (Doc 23) — thallium synthesis searches
+                beginning the day after her first call to Jason
+              </li>
+              <li>
+                Front door camera (Doc 14) — placed Shawn and Linda elsewhere,
+                clearing the two suspects Karen named
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          The Henderson Case · Digital Murder Mystery · Case No. MWC-2024-0847 ·
+          Maplewood County PD
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let hintsUsed = 0;
+
+      function revealHint(n) {
+        if (n !== hintsUsed + 1) return;
+
+        document.getElementById("hint" + n).classList.add("visible");
+        const usedBtn = document.getElementById("hint" + n + "Btn");
+        usedBtn.textContent = "Hint " + n + " ✓";
+        usedBtn.classList.add("used");
+        usedBtn.disabled = true;
+
+        hintsUsed = n;
+        updateCounter();
+
+        // Unlock next hint
+        if (n < 3) {
+          const nextBtn = document.getElementById("hint" + (n + 1) + "Btn");
+          nextBtn.disabled = false;
+          nextBtn.style.opacity = "1";
+          nextBtn.style.cursor = "pointer";
+        }
+
+        document
+          .getElementById("hint" + n)
+          .scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function revealSolution() {
+        const card = document.getElementById("solutionCard");
+        const btn = document.getElementById("solutionBtn");
+        card.classList.add("visible");
+        btn.textContent = "Case Closed ✓";
+        btn.classList.add("unlocked");
+        btn.disabled = true;
+        setTimeout(() => {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      }
+
+      function unredact(el) {
+        el.classList.add("revealed");
+      }
+
+      function updateCounter() {
+        document.getElementById("hintCounter").textContent =
+          "Hints used: " + hintsUsed + " / 3";
+      }
+    </script>
+  </body>
+</html>
